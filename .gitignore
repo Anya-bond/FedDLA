@@ -68,3 +68,4 @@ checkpoints/
 tmp/
 temp/
 .cache/
+log/
