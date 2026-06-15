@@ -1,9 +1,3 @@
-# VQRec_LLMCDCL Release Package
-
-This folder is a trimmed copy of the original PFCR project for reproducing the
-VQRec_LLMCDCL best-result training pipeline. Source files were copied, not
-moved.
-
 ## Package Variants
 
 - `release_vqrec_llmcdcl_github`: lightweight code/config/docs package for
