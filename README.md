@@ -1,120 +1,67 @@
-# VQRec_LLMCDCL Release Package
+# Bridging Domains with LLM-Selected Preference Neighbors: Dual-level Alignment for Privacy-Preserving Federated Cross-Domain Recommendation
 
-This folder is a trimmed copy of the original PFCR project for reproducing the
-VQRec_LLMCDCL best-result training pipeline. Source files were copied, not
-moved.
+## Method
 
-## Package Variants
+### Stage 1: Federated Pre-training
 
-- `release_vqrec_llmcdcl_github`: lightweight code/config/docs package for
-  GitHub or web upload. It intentionally excludes large data, pickle, FAISS
-  index, and checkpoint files.
-- `release_vqrec_llmcdcl_runnable`: local runnable package with the same code
-  layout plus the required OA/OP data, easyCDR files, FAISS indexes, and the
-  four best-run pretrain checkpoints.
+Given two recommendation domains (source and target), the framework pre-trains domain-specific models collaboratively under federated learning without sharing raw interaction data. Each domain maintains a VQRec encoder whose item embeddings are quantized into PQ codes via a FAISS OPQ index. LLM-selected preference neighbors are used to identify positive and negative candidates across domains. Contrastive learning is applied across the PQ-code embedding tables of the two domains, enabling information exchange through shared codebook representations at the **code level**, while sequence-level alignment is enforced via contrastive loss over user behavior sequences at the **instance level**.
 
-## Training Pipeline
+### Stage 2: Single-Domain Fine-tuning
 
-VQRec_LLMCDCL has two stages.
+After pre-training, each domain model is independently fine-tuned on its target domain. The fine-tuning objective combines the standard recommendation cross-entropy loss with an easyCDR sequence-level contrastive loss, which enforces similarity between user sequence representations and positive/negative item candidates identified by the LLM.
 
-1. Stage 1 federated pretrain:
-   - entry: `fed_pretrain_LLMCD_CL.py`
-   - trainer: `FLtrainer/fedtrainer_rq.py::FedtrainTrainer`
-   - model: `model/vqrec.py::VQRec_LLMCDCL`
-   - purpose: train two domain models and use contrastive learning to exchange
-     information between their PQ-code embedding tables.
+## Experimental Setup
 
-2. Stage 2 single-domain fine-tune:
-   - entry: `single_train_final.py`
-   - trainer: `trainer.py::VQRecTrainer`
-   - wrapper: `model/full_prompt.py::model_mlp_id`
-   - purpose: load one stage-1 checkpoint, fine-tune on one target domain, and
-     optimize recommendation CE loss plus easyCDR sequence-level contrastive
-     loss.
+### Datasets
 
-## SID / PQ Codes
+| Target | Domain | Description |
+|--------|--------|-------------|
+| OA-O | Office-Arts → Office | Cross-DR fine-tune on Office |
+| OA-A | Office-Arts → Arts | Cross-DR fine-tune on Arts |
+| OP-O | Or-Pantry → Office | Cross-DR fine-tune on Office |
+| OP-P | Or-Pantry → Pantry | Cross-DR fine-tune on Pantry |
 
-The item SID used by VQRec_LLMCDCL is `pq_codes`. It is loaded from the FAISS
-OPQ/PQ index. The intended generation process is:
+### Implementation Details
 
-1. concatenate all item text embeddings from the two domains;
-2. train/build an OPQ/PQ FAISS index over the joint embedding matrix;
-3. parse the index with `utils.parse_faiss_index`;
-4. map the resulting PQ codes back to RecBole item ids through `.filtered_id`.
+- **PQ Code Settings**: `code_dim=48`, `code_cap=256`, `index=OPQ48,IVF1,PQ48x8.strict.index`
+- **Cross-DR Mode**: `easyCDR` with Qwen3-8B as the LLM bridge
+- **Sequence Embedding**: `seqEmb_filename=VQRec_Single`
+- **Candidate Selection**: `coarse_range_topk=20`, `SMALL_TOPK=5`, `easycdr_positive_topk=5`, `hard_negative_topk=5`
 
-During training these SIDs are fixed offline features.
+### Fine-tuning Hyper-Parameters
 
-## Best Checkpoints
+| Target | Dataset arg | LR | CL weight | easyCDR weight | patient_delta |
+|--------|------------|-----|-----------|----------------|--------------|
+| OA-O | `-d O` | 0.001 | 0.01 | 0.01 | 0.025 |
+| OA-A | `-d A` | 0.001 | 0.01 | 0.1 | 1 |
+| OP-O | `-d O` | 0.001 | 0.1 | 0.001 | 1 |
+| OP-P | `-d P` | 0.001 | 0.1 | 0.1 | 1 |
 
-The best fine-tune runs use these stage-1 checkpoints:
+Shared settings are in `props/VQRec.yaml`.
 
-| Target | Pretrain checkpoint |
-| --- | --- |
-| OA-O | `save_OA/VQRec_LLMCDCL-O-10-2026-03-06-None-ucodeNone-noUserSID-cl0.01.pth` |
-| OA-A | `save_OA/VQRec_LLMCDCL-A-10-2026-03-06-None-ucodeNone-noUserSID-cl0.01.pth` |
-| OP-O | `save_OP/VQRec_LLMCDCL-O-10-2026-03-23-None-ucodeNone-noUserSID-cl0.1.pth` |
-| OP-P | `save_OP/VQRec_LLMCDCL-P-10-2026-03-23-None-ucodeNone-noUserSID-cl0.1.pth` |
+## Repository Structure
 
-The matching logs are copied under `log/VQRec_LLMCDCL/BEST_*.log`.
-
-## How To Run
-
-Use dry-run first:
-
-```bash
-bash scripts/run_best_vqrec_llmcdcl.sh
+```
+.
+├── model/                  # VQRec model definitions
+├── FLtrainer/              # Federated training trainer
+├── trainer.py              # Single-domain fine-tuning trainer
+├── fed_pretrain_LLMCD_CL.py   # Stage-1 entry point
+├── single_train_final.py   # Stage-2 entry point
+├── utils.py                # FAISS index parsing and utilities
+├── props/                  # YAML configuration files
+├── scripts/                # Execution scripts
+└── data/                   # Processed dataset files
 ```
 
-Run all best-path jobs:
+## Citation
 
-```bash
-DRY_RUN=0 GPU_ID=0 bash scripts/run_best_vqrec_llmcdcl.sh
+If this work is helpful for your research, please cite our paper:
+
+```bibtex
+@misc{feddla2026,
+  title={Bridging Domains with LLM-Selected Preference Neighbors: Dual-level Alignment for Privacy-Preserving Federated Cross-Domain Recommendation},
+  author={...},
+  year={2026}
+}
 ```
-
-Run one stage or one target:
-
-```bash
-DRY_RUN=0 GPU_ID=0 bash scripts/run_stage1_pretrain.sh OA
-DRY_RUN=0 GPU_ID=0 bash scripts/run_stage1_pretrain.sh OP
-DRY_RUN=0 GPU_ID=0 bash scripts/run_stage2_finetune.sh OA-O
-DRY_RUN=0 GPU_ID=0 bash scripts/run_stage2_finetune.sh OA-A
-DRY_RUN=0 GPU_ID=0 bash scripts/run_stage2_finetune.sh OP-O
-DRY_RUN=0 GPU_ID=0 bash scripts/run_stage2_finetune.sh OP-P
-```
-
-The scripts copy the corresponding file from `props/release/` to
-`props/pretrain.yaml` or `props/finetune.yaml` before launching the original
-Python entry.
-
-## Best Fine-Tune Hyper-Parameters
-
-| Target | Dataset arg | LR | CL weight | easyCDR weight | patient_delta | Test result |
-| --- | --- | --- | --- | --- | --- | --- |
-| OA-O | `-d O` | 0.001 | 0.01 | 0.01 | 0.025 | R10 0.1205, R50 0.1910, N10 0.0865, N50 0.1018 |
-| OA-A | `-d A` | 0.001 | 0.01 | 0.1 | 1 | R10 0.1134, R50 0.2122, N10 0.0743, N50 0.0957 |
-| OP-O | `-d O` | 0.001 | 0.1 | 0.001 | 1 | R10 0.1641, R50 0.3945, N10 0.0852, N50 0.1354 |
-| OP-P | `-d P` | 0.001 | 0.1 | 0.1 | 1 | R10 0.0536, R50 0.1497, N10 0.0261, N50 0.0469 |
-
-Shared settings are in `props/VQRec.yaml`:
-
-- `code_dim: 48`
-- `code_cap: 256`
-- `index_suffix: OPQ48,IVF1,PQ48x8.strict.index`
-- `mode: easyCDR`
-- `CD_mode: qwen3-8b`
-- `cross_information_type: seq_emb`
-- `coarse_range_topk: 20`
-- `SMALL_TOPK: 5`
-- `easycdr_positive_topk: 5`
-- `hard_negative_topk: 5`
-- `seqEmb_filename: VQRec_Single`
-
-## Large Files
-
-The GitHub package does not contain large files. For a runnable copy, use the
-local `release_vqrec_llmcdcl_runnable` folder or restore these paths manually:
-
-- `dataset/office-arts/...`
-- `dataset/or-pantry/...`
-- `save_OA/*.pth`
-- `save_OP/*.pth`
