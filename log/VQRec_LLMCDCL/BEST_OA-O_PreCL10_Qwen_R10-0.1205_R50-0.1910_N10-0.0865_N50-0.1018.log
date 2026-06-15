@@ -1,0 +1,349 @@
+Fri 13 Mar 2026 01:59:21 INFO  
+General Hyper Parameters:
+gpu_id = 1
+use_gpu = True
+seed = 2020
+state = INFO
+reproducibility = True
+data_path = dataset/office-arts/O
+checkpoint_dir = save_OA/
+show_progress = True
+save_dataset = False
+dataset_save_path = None
+save_dataloaders = False
+dataloaders_save_path = None
+log_wandb = False
+
+Training Hyper Parameters:
+epochs = 100
+train_batch_size = 2048
+learner = adam
+learning_rate = 0.001
+neg_sampling = None
+eval_step = 1
+stopping_step = 10
+clip_grad_norm = None
+weight_decay = 0.0
+loss_decimal_place = 4
+
+Evaluation Hyper Parameters:
+eval_args = {'split': {'LS': 'valid_and_test'}, 'order': 'TO', 'mode': 'full', 'group_by': 'user'}
+repeatable = True
+metrics = ['Recall', 'NDCG']
+topk = [10, 50]
+valid_metric = Recall@10
+valid_metric_bigger = True
+eval_batch_size = 1024
+metric_decimal_place = 4
+
+Dataset Hyper Parameters:
+field_separator = 	
+seq_separator =  
+USER_ID_FIELD = user_id
+ITEM_ID_FIELD = item_id
+RATING_FIELD = rating
+TIME_FIELD = timestamp
+seq_len = None
+LABEL_FIELD = label
+threshold = None
+NEG_PREFIX = neg_
+load_col = {'inter': ['user_id', 'item_id_list', 'item_id']}
+unload_col = None
+unused_col = None
+additional_feat_suffix = None
+rm_dup_inter = None
+val_interval = None
+filter_inter_by_user_or_item = True
+user_inter_num_interval = [0,inf)
+item_inter_num_interval = [0,inf)
+alias_of_user_id = None
+alias_of_item_id = ['item_id_list']
+alias_of_entity_id = None
+alias_of_relation_id = None
+preload_weight = None
+normalize_field = None
+normalize_all = None
+ITEM_LIST_LENGTH_FIELD = item_length
+LIST_SUFFIX = _list
+MAX_ITEM_LIST_LENGTH = 50
+POSITION_FIELD = position_id
+HEAD_ENTITY_ID_FIELD = head_id
+TAIL_ENTITY_ID_FIELD = tail_id
+RELATION_ID_FIELD = relation_id
+ENTITY_ID_FIELD = entity_id
+benchmark_filename = ['train', 'valid', 'test']
+
+Other Hyper Parameters: 
+wandb_project = recbole
+require_pow = False
+MODEL_TYPE = ModelType.SEQUENTIAL
+n_layers = 2
+n_heads = 4
+inner_size = 256
+hidden_dropout_prob = 0.3
+attn_dropout_prob = 0.3
+hidden_act = gelu
+layer_norm_eps = 1e-12
+initializer_range = 0.02
+loss_type = CE
+code_dim = 48
+code_cap = 256
+hidden_size = 300
+temperature = 0.07
+mode = easyCDR
+is_fuse_text_emb = False
+CD_mode = qwen3-8b
+cross_information_type = seq_emb
+coarse_range_topk = 20
+SMALL_TOPK = 5
+cl_weight = 0.01
+easycdr_weight = 0.01
+seqEmb_filename = VQRec_Single
+index_path = dataset/office-arts
+index_pretrain_dataset = Office
+index_suffix = OPQ48,IVF1,PQ48x8.strict.index
+plm_suffix = feat1CLS
+plm_size = 768
+sinkhorn_iter = 3
+reassign_steps = 5
+pq_data = OA
+datasets = Office,Arts
+transform = None
+train_stage = single_ft
+vice_valid_metric = NDCG@10
+patient_delta = 0.025
+save_step = 10
+filter_id_suffix = filtered_id
+filter_id_suffix_user = filtered_user_id
+MODEL_INPUT_TYPE = InputType.POINTWISE
+eval_type = EvaluatorType.RANKING
+device = cuda
+train_neg_sample_args = {'strategy': 'none'}
+eval_neg_sample_args = {'strategy': 'full', 'distribution': 'uniform'}
+
+
+Fri 13 Mar 2026 01:59:27 INFO  O
+The number of users: 87347
+Average actions of users: 6.840507865271449
+The number of items: 25987
+Average actions of items: 23.004312170330728
+The number of inters: 597491
+The sparsity of the dataset: 99.97367749431984%
+Remain Fields: ['user_id', 'item_id_list', 'item_id', 'item_length']
+Fri 13 Mar 2026 01:59:29 INFO  Index path: dataset/office-arts/OA/OA.OPQ48,IVF1,PQ48x8.strict.index
+Fri 13 Mar 2026 01:59:29 INFO  Loading filtered index mapping.
+Fri 13 Mar 2026 01:59:29 INFO  Converting indexes.
+Fri 13 Mar 2026 01:59:32 INFO  [Training]: train_batch_size = [2048] negative sampling: [None]
+Fri 13 Mar 2026 01:59:32 INFO  [Evaluation]: eval_batch_size = [1024] eval_args: [{'split': {'LS': 'valid_and_test'}, 'order': 'TO', 'mode': 'full', 'group_by': 'user'}]
+Fri 13 Mar 2026 01:59:45 INFO  Loading from save_OA/VQRec_LLMCDCL-O-10-2026-03-06-None-ucodeNone-noUserSID-cl0.01.pth
+Fri 13 Mar 2026 01:59:45 INFO  Transfer [O] -> [O
+The number of users: 87347
+Average actions of users: 6.840507865271449
+The number of items: 25987
+Average actions of items: 23.004312170330728
+The number of inters: 597491
+The sparsity of the dataset: 99.97367749431984%
+Remain Fields: ['user_id', 'item_id_list', 'item_id', 'item_length']]
+Fri 13 Mar 2026 01:59:45 INFO  model_mlp_id(
+  (item_embedding): Embedding(25987, 300, padding_idx=0)
+  (item_trm_encoder): TransformerEncoder(
+    (layer): ModuleList(
+      (0): TransformerLayer(
+        (multi_head_attention): MultiHeadAttention(
+          (query): Linear(in_features=300, out_features=300, bias=True)
+          (key): Linear(in_features=300, out_features=300, bias=True)
+          (value): Linear(in_features=300, out_features=300, bias=True)
+          (softmax): Softmax(dim=-1)
+          (attn_dropout): Dropout(p=0.3, inplace=False)
+          (dense): Linear(in_features=300, out_features=300, bias=True)
+          (LayerNorm): LayerNorm((300,), eps=1e-12, elementwise_affine=True)
+          (out_dropout): Dropout(p=0.3, inplace=False)
+        )
+        (feed_forward): FeedForward(
+          (dense_1): Linear(in_features=300, out_features=256, bias=True)
+          (dense_2): Linear(in_features=256, out_features=300, bias=True)
+          (LayerNorm): LayerNorm((300,), eps=1e-12, elementwise_affine=True)
+          (dropout): Dropout(p=0.3, inplace=False)
+        )
+      )
+      (1): TransformerLayer(
+        (multi_head_attention): MultiHeadAttention(
+          (query): Linear(in_features=300, out_features=300, bias=True)
+          (key): Linear(in_features=300, out_features=300, bias=True)
+          (value): Linear(in_features=300, out_features=300, bias=True)
+          (softmax): Softmax(dim=-1)
+          (attn_dropout): Dropout(p=0.3, inplace=False)
+          (dense): Linear(in_features=300, out_features=300, bias=True)
+          (LayerNorm): LayerNorm((300,), eps=1e-12, elementwise_affine=True)
+          (out_dropout): Dropout(p=0.3, inplace=False)
+        )
+        (feed_forward): FeedForward(
+          (dense_1): Linear(in_features=300, out_features=256, bias=True)
+          (dense_2): Linear(in_features=256, out_features=300, bias=True)
+          (LayerNorm): LayerNorm((300,), eps=1e-12, elementwise_affine=True)
+          (dropout): Dropout(p=0.3, inplace=False)
+        )
+      )
+    )
+  )
+  (LayerNorm): LayerNorm((300,), eps=1e-12, elementwise_affine=True)
+  (dropout): Dropout(p=0.3, inplace=False)
+  (vqrec): VQRec_LLMCDCL(
+    (pq_code_embedding): Embedding(12336, 300, padding_idx=0)
+    (position_embedding): Embedding(50, 300)
+    (trm_encoder): TransformerEncoder(
+      (layer): ModuleList(
+        (0): TransformerLayer(
+          (multi_head_attention): MultiHeadAttention(
+            (query): Linear(in_features=300, out_features=300, bias=True)
+            (key): Linear(in_features=300, out_features=300, bias=True)
+            (value): Linear(in_features=300, out_features=300, bias=True)
+            (softmax): Softmax(dim=-1)
+            (attn_dropout): Dropout(p=0.3, inplace=False)
+            (dense): Linear(in_features=300, out_features=300, bias=True)
+            (LayerNorm): LayerNorm((300,), eps=1e-12, elementwise_affine=True)
+            (out_dropout): Dropout(p=0.3, inplace=False)
+          )
+          (feed_forward): FeedForward(
+            (dense_1): Linear(in_features=300, out_features=256, bias=True)
+            (dense_2): Linear(in_features=256, out_features=300, bias=True)
+            (LayerNorm): LayerNorm((300,), eps=1e-12, elementwise_affine=True)
+            (dropout): Dropout(p=0.3, inplace=False)
+          )
+        )
+        (1): TransformerLayer(
+          (multi_head_attention): MultiHeadAttention(
+            (query): Linear(in_features=300, out_features=300, bias=True)
+            (key): Linear(in_features=300, out_features=300, bias=True)
+            (value): Linear(in_features=300, out_features=300, bias=True)
+            (softmax): Softmax(dim=-1)
+            (attn_dropout): Dropout(p=0.3, inplace=False)
+            (dense): Linear(in_features=300, out_features=300, bias=True)
+            (LayerNorm): LayerNorm((300,), eps=1e-12, elementwise_affine=True)
+            (out_dropout): Dropout(p=0.3, inplace=False)
+          )
+          (feed_forward): FeedForward(
+            (dense_1): Linear(in_features=300, out_features=256, bias=True)
+            (dense_2): Linear(in_features=256, out_features=300, bias=True)
+            (LayerNorm): LayerNorm((300,), eps=1e-12, elementwise_affine=True)
+            (dropout): Dropout(p=0.3, inplace=False)
+          )
+        )
+      )
+    )
+    (LayerNorm): LayerNorm((300,), eps=1e-12, elementwise_affine=True)
+    (dropout): Dropout(p=0.3, inplace=False)
+    (another_domain_layer): Sequential(
+      (0): Linear(in_features=300, out_features=300, bias=True)
+      (1): LeakyReLU(negative_slope=0.01)
+      (2): Linear(in_features=300, out_features=300, bias=True)
+    )
+    (loss_fct): CrossEntropyLoss()
+  )
+  (attn_layer): MultiheadAttention(
+    (out_proj): NonDynamicallyQuantizableLinear(in_features=300, out_features=300, bias=True)
+  )
+  (concat_layer): Linear(in_features=600, out_features=300, bias=True)
+  (loss_fct): CrossEntropyLoss()
+)
+Trainable parameters: 14301424
+Fri 13 Mar 2026 02:01:06 INFO  epoch 0 training [time: 80.35s, train loss: 1699.5058]
+Fri 13 Mar 2026 02:01:12 INFO  epoch 0 evaluating [time: 6.79s, valid_score: 0.131000]
+Fri 13 Mar 2026 02:01:12 INFO  valid result: 
+recall@10 : 0.131    recall@50 : 0.2111    ndcg@10 : 0.0854    ndcg@50 : 0.1029
+Fri 13 Mar 2026 02:01:13 INFO  Saving current: save_OA/VQRec_LLMCDCL-Mar-13-2026_01-59-45.pth
+Fri 13 Mar 2026 02:02:33 INFO  epoch 1 training [time: 80.69s, train loss: 1645.7772]
+Fri 13 Mar 2026 02:02:40 INFO  epoch 1 evaluating [time: 6.82s, valid_score: 0.135300]
+Fri 13 Mar 2026 02:02:40 INFO  valid result: 
+recall@10 : 0.1353    recall@50 : 0.2144    ndcg@10 : 0.0906    ndcg@50 : 0.1078
+Fri 13 Mar 2026 02:02:40 INFO  Saving current: save_OA/VQRec_LLMCDCL-Mar-13-2026_01-59-45.pth
+Fri 13 Mar 2026 02:04:01 INFO  epoch 2 training [time: 80.86s, train loss: 1627.3101]
+Fri 13 Mar 2026 02:04:08 INFO  epoch 2 evaluating [time: 6.81s, valid_score: 0.135400]
+Fri 13 Mar 2026 02:04:08 INFO  valid result: 
+recall@10 : 0.1354    recall@50 : 0.2156    ndcg@10 : 0.092    ndcg@50 : 0.1095
+Fri 13 Mar 2026 02:04:08 INFO  Saving current: save_OA/VQRec_LLMCDCL-Mar-13-2026_01-59-45.pth
+Fri 13 Mar 2026 02:05:29 INFO  epoch 3 training [time: 80.94s, train loss: 1613.6227]
+Fri 13 Mar 2026 02:05:36 INFO  epoch 3 evaluating [time: 6.82s, valid_score: 0.136800]
+Fri 13 Mar 2026 02:05:36 INFO  valid result: 
+recall@10 : 0.1368    recall@50 : 0.2171    ndcg@10 : 0.093    ndcg@50 : 0.1105
+Fri 13 Mar 2026 02:05:36 INFO  Saving current: save_OA/VQRec_LLMCDCL-Mar-13-2026_01-59-45.pth
+Fri 13 Mar 2026 02:06:57 INFO  epoch 4 training [time: 80.94s, train loss: 1602.5428]
+Fri 13 Mar 2026 02:07:04 INFO  epoch 4 evaluating [time: 6.82s, valid_score: 0.137200]
+Fri 13 Mar 2026 02:07:04 INFO  valid result: 
+recall@10 : 0.1372    recall@50 : 0.2166    ndcg@10 : 0.0936    ndcg@50 : 0.111
+Fri 13 Mar 2026 02:07:04 INFO  Saving current: save_OA/VQRec_LLMCDCL-Mar-13-2026_01-59-45.pth
+Fri 13 Mar 2026 02:08:25 INFO  epoch 5 training [time: 80.97s, train loss: 1593.5673]
+Fri 13 Mar 2026 02:08:32 INFO  epoch 5 evaluating [time: 6.82s, valid_score: 0.138100]
+Fri 13 Mar 2026 02:08:32 INFO  valid result: 
+recall@10 : 0.1381    recall@50 : 0.2167    ndcg@10 : 0.0948    ndcg@50 : 0.1119
+Fri 13 Mar 2026 02:08:32 INFO  Saving current: save_OA/VQRec_LLMCDCL-Mar-13-2026_01-59-45.pth
+Fri 13 Mar 2026 02:09:53 INFO  epoch 6 training [time: 80.98s, train loss: 1584.7122]
+Fri 13 Mar 2026 02:10:00 INFO  epoch 6 evaluating [time: 6.82s, valid_score: 0.139100]
+Fri 13 Mar 2026 02:10:00 INFO  valid result: 
+recall@10 : 0.1391    recall@50 : 0.2168    ndcg@10 : 0.0954    ndcg@50 : 0.1124
+Fri 13 Mar 2026 02:10:00 INFO  Saving current: save_OA/VQRec_LLMCDCL-Mar-13-2026_01-59-45.pth
+Fri 13 Mar 2026 02:11:21 INFO  epoch 7 training [time: 80.96s, train loss: 1577.0326]
+Fri 13 Mar 2026 02:11:28 INFO  epoch 7 evaluating [time: 6.82s, valid_score: 0.138100]
+Fri 13 Mar 2026 02:11:28 INFO  valid result: 
+recall@10 : 0.1381    recall@50 : 0.2162    ndcg@10 : 0.0953    ndcg@50 : 0.1124
+Fri 13 Mar 2026 02:12:49 INFO  epoch 8 training [time: 81.00s, train loss: 1569.6574]
+Fri 13 Mar 2026 02:12:56 INFO  epoch 8 evaluating [time: 6.82s, valid_score: 0.137800]
+Fri 13 Mar 2026 02:12:56 INFO  valid result: 
+recall@10 : 0.1378    recall@50 : 0.217    ndcg@10 : 0.0956    ndcg@50 : 0.1128
+Fri 13 Mar 2026 02:14:17 INFO  epoch 9 training [time: 81.01s, train loss: 1563.3103]
+Fri 13 Mar 2026 02:14:23 INFO  epoch 9 evaluating [time: 6.81s, valid_score: 0.138200]
+Fri 13 Mar 2026 02:14:23 INFO  valid result: 
+recall@10 : 0.1382    recall@50 : 0.2167    ndcg@10 : 0.096    ndcg@50 : 0.1132
+Fri 13 Mar 2026 02:15:46 INFO  epoch 10 training [time: 82.00s, train loss: 1556.8814]
+Fri 13 Mar 2026 02:15:52 INFO  epoch 10 evaluating [time: 6.82s, valid_score: 0.139200]
+Fri 13 Mar 2026 02:15:52 INFO  valid result: 
+recall@10 : 0.1392    recall@50 : 0.217    ndcg@10 : 0.0969    ndcg@50 : 0.1139
+Fri 13 Mar 2026 02:15:53 INFO  Saving current: save_OA/VQRec_LLMCDCL-Mar-13-2026_01-59-45.pth
+Fri 13 Mar 2026 02:17:14 INFO  epoch 11 training [time: 81.03s, train loss: 1551.0124]
+Fri 13 Mar 2026 02:17:20 INFO  epoch 11 evaluating [time: 6.80s, valid_score: 0.137800]
+Fri 13 Mar 2026 02:17:20 INFO  valid result: 
+recall@10 : 0.1378    recall@50 : 0.2162    ndcg@10 : 0.0961    ndcg@50 : 0.1132
+Fri 13 Mar 2026 02:18:42 INFO  epoch 12 training [time: 81.17s, train loss: 1545.4759]
+Fri 13 Mar 2026 02:18:48 INFO  epoch 12 evaluating [time: 6.83s, valid_score: 0.137500]
+Fri 13 Mar 2026 02:18:48 INFO  valid result: 
+recall@10 : 0.1375    recall@50 : 0.2155    ndcg@10 : 0.0965    ndcg@50 : 0.1136
+Fri 13 Mar 2026 02:20:10 INFO  epoch 13 training [time: 81.22s, train loss: 1539.8582]
+Fri 13 Mar 2026 02:20:16 INFO  epoch 13 evaluating [time: 6.85s, valid_score: 0.138300]
+Fri 13 Mar 2026 02:20:16 INFO  valid result: 
+recall@10 : 0.1383    recall@50 : 0.2147    ndcg@10 : 0.0969    ndcg@50 : 0.1135
+Fri 13 Mar 2026 02:21:38 INFO  epoch 14 training [time: 81.27s, train loss: 1534.8036]
+Fri 13 Mar 2026 02:21:45 INFO  epoch 14 evaluating [time: 6.84s, valid_score: 0.138300]
+Fri 13 Mar 2026 02:21:45 INFO  valid result: 
+recall@10 : 0.1383    recall@50 : 0.2149    ndcg@10 : 0.0971    ndcg@50 : 0.1138
+Fri 13 Mar 2026 02:23:06 INFO  epoch 15 training [time: 81.28s, train loss: 1529.8721]
+Fri 13 Mar 2026 02:23:13 INFO  epoch 15 evaluating [time: 6.85s, valid_score: 0.138400]
+Fri 13 Mar 2026 02:23:13 INFO  valid result: 
+recall@10 : 0.1384    recall@50 : 0.214    ndcg@10 : 0.0974    ndcg@50 : 0.1139
+Fri 13 Mar 2026 02:24:34 INFO  epoch 16 training [time: 81.34s, train loss: 1525.5565]
+Fri 13 Mar 2026 02:24:41 INFO  epoch 16 evaluating [time: 6.85s, valid_score: 0.137800]
+Fri 13 Mar 2026 02:24:41 INFO  valid result: 
+recall@10 : 0.1378    recall@50 : 0.2153    ndcg@10 : 0.097    ndcg@50 : 0.1139
+Fri 13 Mar 2026 02:26:02 INFO  epoch 17 training [time: 81.36s, train loss: 1520.7334]
+Fri 13 Mar 2026 02:26:09 INFO  epoch 17 evaluating [time: 6.85s, valid_score: 0.137500]
+Fri 13 Mar 2026 02:26:09 INFO  valid result: 
+recall@10 : 0.1375    recall@50 : 0.2143    ndcg@10 : 0.0969    ndcg@50 : 0.1136
+Fri 13 Mar 2026 02:27:30 INFO  epoch 18 training [time: 81.36s, train loss: 1516.3705]
+Fri 13 Mar 2026 02:27:37 INFO  epoch 18 evaluating [time: 6.84s, valid_score: 0.138200]
+Fri 13 Mar 2026 02:27:37 INFO  valid result: 
+recall@10 : 0.1382    recall@50 : 0.2149    ndcg@10 : 0.098    ndcg@50 : 0.1147
+Fri 13 Mar 2026 02:28:59 INFO  epoch 19 training [time: 81.35s, train loss: 1512.2921]
+Fri 13 Mar 2026 02:29:05 INFO  epoch 19 evaluating [time: 6.86s, valid_score: 0.136500]
+Fri 13 Mar 2026 02:29:05 INFO  valid result: 
+recall@10 : 0.1365    recall@50 : 0.2137    ndcg@10 : 0.097    ndcg@50 : 0.1138
+Fri 13 Mar 2026 02:30:27 INFO  epoch 20 training [time: 81.38s, train loss: 1508.2094]
+Fri 13 Mar 2026 02:30:34 INFO  epoch 20 evaluating [time: 6.85s, valid_score: 0.137400]
+Fri 13 Mar 2026 02:30:34 INFO  valid result: 
+recall@10 : 0.1374    recall@50 : 0.2142    ndcg@10 : 0.0972    ndcg@50 : 0.114
+Fri 13 Mar 2026 02:31:55 INFO  epoch 21 training [time: 81.37s, train loss: 1504.3702]
+Fri 13 Mar 2026 02:32:02 INFO  epoch 21 evaluating [time: 6.84s, valid_score: 0.137800]
+Fri 13 Mar 2026 02:32:02 INFO  valid result: 
+recall@10 : 0.1378    recall@50 : 0.2127    ndcg@10 : 0.0976    ndcg@50 : 0.114
+Fri 13 Mar 2026 02:32:02 INFO  Finished training, best eval result in epoch 10
+Fri 13 Mar 2026 02:32:02 INFO  Loading model structure and parameters from save_OA/VQRec_LLMCDCL-Mar-13-2026_01-59-45.pth
+Fri 13 Mar 2026 02:32:09 INFO  best valid : OrderedDict([('recall@10', 0.1392), ('recall@50', 0.217), ('ndcg@10', 0.0969), ('ndcg@50', 0.1139)])
+Fri 13 Mar 2026 02:32:09 INFO  test result: OrderedDict([('recall@10', 0.1205), ('recall@50', 0.191), ('ndcg@10', 0.0865), ('ndcg@50', 0.1018)])

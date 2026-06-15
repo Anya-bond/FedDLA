@@ -1,0 +1,37 @@
+# data_path: 'dataset/office-arts/' #😁
+# datasets: 'Office,Arts' #😁
+# pq_data: OA # 😁
+# index_path: dataset/office-arts/ #😁
+# index_pretrain_dataset: OA #😁
+# checkpoint_dir : 'save_OA/' #😁
+
+data_path: 'dataset/or-pantry/' # 😁
+pq_data: OP # 😁
+datasets: 'OR,Pantry' #😁
+checkpoint_dir : 'save_OP/' #😁
+index_path: dataset/or-pantry/ #😁
+index_pretrain_dataset: OP #😁
+checkpoint_dir : 'save_OP/' #😁
+
+benchmark_filename: [train, valid, test]
+alias_of_item_id: [item_id_list]
+load_col:
+  inter: [user_id, item_id_list, item_id]
+neg_sampling: ~
+#切换数据集，要改data_path、index_path、index_pretrain_dataset、checkpoint_dir
+train_stage: pretrain
+pretrain_epochs: 10
+pretrain_mode: CL
+stopping_step: 10
+save_step: 10
+train_batch_size: 1024
+
+topk: [10, 50]
+metrics: [Recall, NDCG]
+
+filter_id_suffix: filtered_id
+filter_id_suffix_user: filtered_user_id
+gpu_id: 1
+# gpu_id: 0
+epsilon: 0.3
+num_bits: 8   

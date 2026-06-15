@@ -1,0 +1,41 @@
+n_layers: 2
+n_heads: 4
+inner_size: 256
+hidden_dropout_prob: 0.5
+attn_dropout_prob: 0.5
+hidden_act: 'gelu'
+layer_norm_eps: 1e-12
+initializer_range: 0.02
+loss_type: 'CE'
+#如果要换数据集（不同的两个域），要改code_dim和index_suffix
+code_dim: 48 #oa48， op32 😁
+code_cap: 256
+hidden_size: 300
+temperature: 0.07
+mode: easyCDR # easyCDR 对应user level CDR。只在finetune阶段使用，pretrain阶段无影响。
+              # local 对应单域训练，不融合任何跨域信息，pretrain和finetune阶段均可用。
+is_fuse_text_emb: False
+CD_mode: qwen3-8b # Bert/ qwen3-8b/ GPT4o # easyCDR阶段使用的PLM类型
+cross_information_type: seq_emb # seq_emb / plm_emb # easyCDR阶段使用的跨域信息类型
+coarse_range_topk: 20 # easyCDR阶段使用的topk原始候选集大小
+SMALL_TOPK: 5 # easyCDR阶段使用的topk最终候选集大小
+easycdr_positive_topk: 5 # 从LLM重排top5里取前几个seq聚合为正样本；默认5保持原始实验
+hard_negative_topk: 5 # 从BERT候选中取几个hard negative；默认5保持原始实验
+cl_weight: 1e-2 # 对比损失权重，在pretrain阶段使用，也在st阶段的融合summary embedding时使用
+easycdr_weight: 1e-2
+seqEmb_filename: 'VQRec_Single' #😁。# VQ的需要修改
+# seqEmb_filename: 'VQRec_URQ' #😁
+
+train_stage: inductive_ft # pretrain / inductive_ft
+summary_mode: CD&LLMEasy # USIDOnly / withoutSID / LLMEasy / LLM / Mean / CDTest / CD&Mean / CD&LLMEasy
+
+index_path: dataset/downstream
+index_pretrain_dataset: ~
+# index_suffix: OPQ32,IVF1,PQ32x8.strict.index #oa48 op32 😁
+index_suffix: OPQ48,IVF1,PQ48x8.strict.index
+
+plm_suffix: feat1CLS
+plm_size: 768
+sinkhorn_iter: 3
+reassign_steps: 5
+eval_batch_size: 1024

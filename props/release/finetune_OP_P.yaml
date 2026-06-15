@@ -1,0 +1,32 @@
+data_path: 'dataset/or-pantry/'
+pq_data: OP
+datasets: 'OR,Pantry'
+checkpoint_dir: 'save_OP/'
+
+benchmark_filename: [train, valid, test]
+alias_of_item_id: [item_id_list]
+load_col:
+  inter: [user_id, item_id_list, item_id]
+transform: ~
+neg_sampling: ~
+train_stage: single_ft
+pretrain_mode: CL
+topk: [10, 50]
+metrics: [Recall, NDCG]
+valid_metric: Recall@10
+vice_valid_metric: NDCG@10
+patient_delta: 1
+stopping_step: 10
+gpu_id: 0
+learning_rate: 0.001
+epochs: 100
+hidden_dropout_prob: 0.3
+attn_dropout_prob: 0.3
+save_step: 10
+train_batch_size: 2048
+seed: 2021
+
+index_path: dataset/or-pantry
+index_pretrain_dataset: Pantry
+filter_id_suffix: filtered_id
+filter_id_suffix_user: filtered_user_id
