@@ -7,6 +7,7 @@ import torch.nn.functional as F
 from recbole.model.layers import TransformerEncoder
 from recbole.model.abstract_recommender import SequentialRecommender
 from utils import Seq2BertBank
+from model.sequence_contrastive import SequenceContrastiveLoss
 
 
 class VQRec_LLMCDCL(SequentialRecommender):
@@ -33,6 +34,7 @@ class VQRec_LLMCDCL(SequentialRecommender):
         self.pq_codes = dataset.pq_codes
         # self.neg_code = neg_code
         self.temperature = config['temperature']
+        self.sequence_contrastive_loss = SequenceContrastiveLoss(self.temperature)
 
         self.train_stage = config['train_stage']
         assert self.train_stage in [
@@ -405,7 +407,10 @@ class VQRec_LLMCDCL(SequentialRecommender):
                 hard_neg_embs = self.LayerNorm(hard_neg_embs)
                 codes_emb = self.dropout(codes_emb)
                 hard_neg_embs = self.dropout(hard_neg_embs)
-                loss_cl = self.contrastive_loss_with_inbatch_and_hardneg(seq_output, codes_emb, hard_neg_embs)
+                loss_cl = self.contrastive_loss_with_inbatch_and_hardneg(
+                    seq_output, codes_emb, hard_neg_embs,
+                    sequence_keys=self.get_batch_list(item_seq),
+                )
             else:
                 codes_emb = self.get_Emb_other_domain(item_seq)
                 assert type(codes_emb) == np.ndarray
@@ -487,58 +492,15 @@ class VQRec_LLMCDCL(SequentialRecommender):
 
         return 0.5 * (loss_12 + loss_21)
 
-    def contrastive_loss_with_inbatch_and_hardneg(self, seq_output, positive_emb, hard_neg_embs, mask_threshold=0.85, l2_coeff=0.01, ema_alpha=0.9):
-        """in-batch CL + hard negatives + mask假负例 + 坍缩预防
-
-        In-batch: seq_output[i] vs positive_emb[j] (j != i 时是负例)
-        Hard negatives: top16 onward 作为额外负例，数量由 hard_negative_topk 控制
-        Mask: 当 seq_output[i] 和 seq_output[j] 的正例emb相似度>threshold时，
-              跳过 in_batch_sim[i,j] 的负loss（可能是假负例）
-        坍缩预防: EMA正例 + L2正则化
-        """
-        B, H = seq_output.shape
-        N = hard_neg_embs.shape[1]
-
-        # ---- EMA正例（坍缩预防） ----
-        if not hasattr(self, '_ema_positive_emb') or self._ema_positive_emb is None or \
-                self._ema_positive_emb.shape[0] != positive_emb.shape[0]:
-            # batch size变化时重置EMA
-            self._ema_positive_emb = positive_emb.detach().clone()
-        else:
-            self._ema_positive_emb = ema_alpha * self._ema_positive_emb + (1 - ema_alpha) * positive_emb.detach()
-
-        # 归一化
-        seq_norm = F.normalize(seq_output, dim=1)           # [B, H]
-        pos_norm = F.normalize(self._ema_positive_emb, dim=1) # [B, H]
-        hard_norm = F.normalize(hard_neg_embs, dim=2)         # [B, N, H]
-
-        # ---- 1. Mask假负例 ----
-        # 计算正例emb相似度矩阵 [B, B]
-        pos_emb_sim = pos_norm @ pos_norm.t()
-        # 对角线设为0（不考虑自己）
-        pos_emb_sim = pos_emb_sim - torch.eye(B, device=pos_emb_sim.device)
-        # similarity > threshold 的位置标记为假负例
-        fake_neg_mask = pos_emb_sim > mask_threshold  # [B, B]
-
-        # ---- 2. In-batch similarity [B, B] ----
-        in_batch_sim = seq_norm @ pos_norm.t() / self.temperature  # [B, B]
-        # 假负例位置mask掉（设-log(eps)等价于忽略）
-        in_batch_sim = in_batch_sim.masked_fill(fake_neg_mask, float('-inf'))
-
-        # ---- 3. Hard negative similarity [B, N] ----
-        hard_sim = F.cosine_similarity(seq_norm.unsqueeze(1), hard_norm, dim=2) / self.temperature  # [B, N]
-
-        # ---- 4. 合并 logits [B, B+N] ----
-        logits = torch.cat([in_batch_sim, hard_sim], dim=1)  # [B, B+N]
-
-        # ---- 5. Label = 0 (对角线是正例) ----
-        labels = torch.zeros(B, dtype=torch.long, device=seq_output.device)
-
-        # ---- 6. 坍缩预防：L2正则化 ----
-        l2_loss = (seq_output ** 2).mean()
-
-        cl_loss = F.cross_entropy(logits, labels)
-        return cl_loss + l2_coeff * l2_loss
+    def contrastive_loss_with_inbatch_and_hardneg(
+        self, seq_output, positive_emb, hard_neg_embs,
+        mask_threshold=0.85, l2_coeff=0.01, ema_alpha=0.9, sequence_keys=None,
+    ):
+        """Match diagonal positives, maintaining EMA by complete source sequence."""
+        return self.sequence_contrastive_loss(
+            seq_output, positive_emb, hard_neg_embs, sequence_keys,
+            mask_threshold=mask_threshold, l2_coeff=l2_coeff, ema_alpha=ema_alpha,
+        )
 
 
 def log(t, eps = 1e-6):

@@ -187,7 +187,10 @@ class model_mlp_id(SequentialRecommender):
                 codes_emb = self.vqrec.LayerNorm(codes_emb)
                 codes_emb = self.vqrec.dropout(codes_emb)
                 if hard_negatives is not None:
-                    loss_cl = self.vqrec.contrastive_loss_with_inbatch_and_hardneg(seq_output, codes_emb, hard_neg_embs)
+                    loss_cl = self.vqrec.contrastive_loss_with_inbatch_and_hardneg(
+                        seq_output, codes_emb, hard_neg_embs,
+                        sequence_keys=self.vqrec.get_batch_list(item_seq),
+                    )
                 else:
                     loss_cl = self.vqrec.contrastive_loss_cosine(seq_output, codes_emb)
             else:
